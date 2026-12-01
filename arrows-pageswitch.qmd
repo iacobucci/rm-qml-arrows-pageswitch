@@ -1,0 +1,77 @@
+AFFECT /qt/qml/xofm/libs/toolbar/qml/Toolbar.qml
+    TRAVERSE FocusScope
+        LOCATE BEFORE ALL
+        INSERT {
+            signal previousPageSelected
+            signal nextPageSelected
+        }
+        TRAVERSE Item
+            TRAVERSE GridLayout
+                LOCATE AFTER Item
+                INSERT {
+                ArkControls.ToolButton {
+                    id: prevPageToolbarButton
+                    objectName: "prev-page-toolbar-button"
+                    topInset: root.position !== ToolbarPositioner.Position.Bottom ? -root.gestureMargin : 0
+                    bottomInset: root.position === ToolbarPositioner.Position.Bottom ? -root.gestureMargin : 0
+                    iconSource: "qrc:/ark/icons/chevron_left"
+                    focusPolicy: Qt.NoFocus
+                    background: Item {}
+                    enabled: root.currentPage > 0
+                    visible: root.expanded && !(root.toolbarPositioner?.isPortraitOrientation ?? true)
+                    onClicked: root.previousPageSelected()
+
+                    PenInputBlocker {
+                        anchors.fill: parent
+                        enabled: parent.visible
+                        manager: root.penInput.surfaceManager
+                    }
+                }
+
+                ArkControls.ToolButton {
+                    id: nextPageToolbarButton
+                    objectName: "next-page-toolbar-button"
+                    topInset: root.position !== ToolbarPositioner.Position.Bottom ? -root.gestureMargin : 0
+                    bottomInset: root.position === ToolbarPositioner.Position.Bottom ? -root.gestureMargin : 0
+                    iconSource: "qrc:/ark/icons/chevron_right"
+                    focusPolicy: Qt.NoFocus
+                    background: Item {}
+                    enabled: root.currentPage < root.pageCount - 1
+                    visible: root.expanded && !(root.toolbarPositioner?.isPortraitOrientation ?? true)
+                    onClicked: root.nextPageSelected()
+
+                    PenInputBlocker {
+                        anchors.fill: parent
+                        enabled: parent.visible
+                        manager: root.penInput.surfaceManager
+                    }
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: root.expanded && !(root.toolbarPositioner?.isPortraitOrientation ?? true)
+                }
+                }
+            END TRAVERSE
+        END TRAVERSE
+    END TRAVERSE
+END AFFECT
+
+AFFECT /qml/device/view/documentview/DocumentView.qml
+    TRAVERSE FocusScope
+        TRAVERSE Item
+            TRAVERSE Toolbar
+                LOCATE BEFORE ALL
+                INSERT {
+                    onPreviousPageSelected: root.moveBackward()
+                    onNextPageSelected: {
+                        if (root.currentPage < document.pageCount - 1) {
+                            root.moveForward();
+                        }
+                    }
+                }
+            END TRAVERSE
+        END TRAVERSE
+    END TRAVERSE
+END AFFECT
